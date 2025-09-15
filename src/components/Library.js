@@ -3,7 +3,7 @@ import React, { useState } from 'react';
 import Song from './Song';
 import styled from 'styled-components';
 import { useSelector, useDispatch } from 'react-redux';
-import { removeSong } from '../redux/libraryActions';
+import { removeSong } from '../redux/slices/librarySlice';
 
 const LibraryContainer = styled.div`
   background: linear-gradient(90deg, #fffde7 0%, #fff9c4 100%);
@@ -21,7 +21,7 @@ const LibraryTitle = styled.h2`
 
 
 const Library = () => {
-  const songs = useSelector(state => state);
+  const songs = useSelector(state => state.library);
   const dispatch = useDispatch();
   const [message, setMessage] = useState('');
 

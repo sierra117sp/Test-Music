@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
 import styled from 'styled-components';
+import { useDispatch } from 'react-redux';
+import { fetchSongs } from '../redux/slices/searchSlice';
 
 const Form = styled.form`
   display: flex;
@@ -31,13 +33,14 @@ const Button = styled.button`
   }
 `;
 
-const SearchBar = ({ onSearch }) => {
+const SearchBar = () => {
   const [artist, setArtist] = useState('');
+  const dispatch = useDispatch();
 
   const handleSubmit = (e) => {
     e.preventDefault();
     if (artist.trim()) {
-      onSearch(artist.trim());
+      dispatch(fetchSongs(artist.trim()));
     }
   };
 

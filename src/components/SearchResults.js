@@ -3,8 +3,8 @@ import React, { useState } from 'react';
 import Song from './Song';
 import { Link } from 'react-router-dom';
 import styled from 'styled-components';
-import { useDispatch } from 'react-redux';
-import { addSong } from '../redux/libraryActions';
+import { useDispatch, useSelector } from 'react-redux';
+import { addSong } from '../redux/slices/librarySlice';
 
 const ResultsContainer = styled.div`
   background: linear-gradient(90deg, #e3f2fd 0%, #bbdefb 100%);
@@ -40,41 +40,57 @@ const AddButton = styled.button`
   }
 `;
 
-const SearchResults = ({ songs }) => {
+const SearchResults = () => {
   const dispatch = useDispatch();
   const [message, setMessage] = useState('');
 
-  const handleAdd = (song) => {
+  const { results, loading, error } = useSelector(state => state.search);
+
+  const handleAdd = (album) => {
     dispatch(addSong({
-      id: song.id,
-      title: song.title,
-      artist: song.artist,
-      album: song.album,
+      id: album.idAlbum,
+      title: album.strAlbum,
+      artist: album.strArtist,
+      album: album.strAlbum,
     }));
-    setMessage('Canción agregada a la biblioteca');
+    setMessage('Álbum agregado a la biblioteca');
     setTimeout(() => setMessage(''), 1500);
   };
+
+  if (loading) return <ResultsContainer><ResultsTitle>Cargando...</ResultsTitle></ResultsContainer>;
+  if (error) return <ResultsContainer><ResultsTitle>Error: {error}</ResultsTitle></ResultsContainer>;
 
   return (
     <ResultsContainer>
       <ResultsTitle>Resultados de búsqueda</ResultsTitle>
-      <p>{songs.length}</p>
+      <p>{Array.isArray(results) ? results.length : 0}</p>
       {message && (
         <div style={{ color: '#1565c0', background: '#e3f2fd', padding: '0.5rem 1rem', borderRadius: '6px', marginBottom: '1rem', textAlign: 'center' }}>
           {message}
         </div>
       )}
       <div>
-        {songs.map(song => (
-          <SongItem key={song.id}>
-            <Link to={`/song/${song.id}`} style={{ textDecoration: 'none', flex: 1 }}>
-              <Song {...song} />
-            </Link>
-            <AddButton onClick={() => handleAdd(song)}>
-              Agregar a mi biblioteca
-            </AddButton>
-          </SongItem>
-        ))}
+        {Array.isArray(results) && results.length > 0 ? (
+          results.map(album => (
+            <SongItem key={album.idAlbum}>
+              <Link to={`/song/${album.idAlbum}`} style={{ textDecoration: 'none', flex: 1 }}>
+                <Song 
+                  titulo={album.strAlbum}
+                  artista={album.strArtist}
+                  album={album.strAlbum}
+                  duracion={album.intYearReleased || ''}
+                />
+              </Link>
+              <AddButton onClick={() => handleAdd(album)}>
+                Agregar a mi biblioteca
+              </AddButton>
+            </SongItem>
+          ))
+        ) : (
+          <div style={{ textAlign: 'center', color: '#888', marginTop: '1rem' }}>
+            No se encontraron resultados.
+          </div>
+        )}
       </div>
     </ResultsContainer>
   );

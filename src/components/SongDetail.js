@@ -32,9 +32,23 @@ const SongDetail = () => {
   const { data: albumData, loading: albumLoading, error: albumError, refetch: refetchAlbum } = useFetch(albumUrl);
   const { data: tracksData, loading: tracksLoading, error: tracksError, refetch: refetchTracks } = useFetch(tracksUrl);
 
-  if (albumLoading || tracksLoading) return <div>Cargando detalles...</div>;
-  if (albumError) return <div>Error: {albumError} <button onClick={refetchAlbum}>Reintentar</button></div>;
-  if (tracksError) return <div>Error: {tracksError} <button onClick={refetchTracks}>Reintentar</button></div>;
+  if (albumLoading || tracksLoading) return (
+    <DetailContainer>
+      <AlbumTitle>Cargando detalles...</AlbumTitle>
+    </DetailContainer>
+  );
+  if (albumError) return (
+    <DetailContainer>
+      <AlbumTitle>Error: {albumError}</AlbumTitle>
+      <button onClick={refetchAlbum}>Reintentar</button>
+    </DetailContainer>
+  );
+  if (tracksError) return (
+    <DetailContainer>
+      <AlbumTitle>Error: {tracksError}</AlbumTitle>
+      <button onClick={refetchTracks}>Reintentar</button>
+    </DetailContainer>
+  );
 
   const album = albumData?.album?.[0];
   const tracks = tracksData?.track || [];
